@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>初級火箭發射執照練習測驗</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --warn: #d97706;
+      --border: #e5e7eb;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 42%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      padding: 36px 18px 22px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.7rem, 4vw, 2.7rem);
+      letter-spacing: 0.03em;
+    }
+    header p {
+      margin: 0 auto;
+      max-width: 820px;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+    main {
+      width: min(1100px, calc(100% - 28px));
+      margin: 0 auto 48px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #f9fafb;
+    }
+    .stat strong {
+      display: block;
+      font-size: 1.7rem;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .stat span { color: var(--muted); font-size: .92rem; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .08s ease, background .2s ease, opacity .2s ease;
+      font-size: 1rem;
+    }
+    button:active { transform: translateY(1px); }
+    .primary { background: var(--primary); color: white; }
+    .primary:hover { background: var(--primary-dark); }
+    .secondary { background: #e5e7eb; color: #111827; }
+    .danger { background: #fee2e2; color: #991b1b; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .progress {
+      flex: 1;
+      background: #e5e7eb;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width .25s ease;
+    }
+    .question-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: .88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .question-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin: 8px 0 14px;
+    }
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+    label.option {
+      display: flex;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      background: #fff;
+    }
+    label.option:hover { border-color: #93c5fd; background: #f8fbff; }
+    label.option input { margin-top: 6px; }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0;
+      background: #fff;
+    }
+    .correct { border-color: #bbf7d0; background: #f0fdf4; }
+    .wrong { border-color: #fecaca; background: #fff7f7; }
+    .small { font-size: .92rem; color: var(--muted); }
+    .result-pass { color: var(--good); }
+    .result-fail { color: var(--bad); }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+    .history-table th, .history-table td {
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      padding: 10px 8px;
+      font-size: .95rem;
+    }
+    .history-table th { background: #f3f4f6; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .question-head { flex-direction: column; }
+      .toolbar { align-items: stretch; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>初級火箭發射執照練習測驗</h1>
+    <p>每次隨機抽出 40 題：發射流程 8 題、火箭系統 20 題、發射安全 8 題、風險管理 4 題。答對 35 題以上即通過。</p>
+  </header>
+
+  <main>
+    <section id="startCard" class="card">
+      <h2>練習模式設定</h2>
+      <p class="small">本網頁為學生自我練習用，不需後端資料庫，可直接放在 GitHub Pages 執行。重新開始會再次隨機抽題並打亂選項順序。</p>
+      <div class="grid">
+        <div class="stat"><strong>8</strong><span>發射流程</span></div>
+        <div class="stat"><strong>20</strong><span>火箭系統</span></div>
+        <div class="stat"><strong>8</strong><span>發射安全</span></div>
+        <div class="stat"><strong>4</strong><span>風險管理</span></div>
+      </div>
+      <div class="toolbar">
+        <button class="primary" onclick="startQuiz()">開始練習測驗</button>
+        <button class="secondary" onclick="toggleHistory()">查看練習紀錄</button>
+        <button class="danger" onclick="clearHistory()">清除紀錄</button>
+      </div>
+      <div id="historyBox" class="hidden"></div>
+    </section>
+
+    <section id="quizCard" class="card hidden">
+      <div class="question-head">
+        <div>
+          <div class="small" id="questionCounter"></div>
+          <div class="question-title" id="questionText"></div>
+        </div>
+        <span class="badge" id="categoryBadge"></span>
+      </div>
+      <div id="optionsBox" class="options"></div>
+      <div class="progress-wrap">
+        <div class="progress"><div id="progressBar" class="bar"></div></div>
+        <span id="progressText" class="small"></span>
+      </div>
+      <div class="toolbar">
+        <button class="secondary" onclick="prevQuestion()" id="prevBtn">上一題</button>
+        <button class="primary" onclick="nextQuestion()" id="nextBtn">下一題</button>
+        <button class="primary hidden" onclick="submitQuiz()" id="submitBtn">交卷並查看結果</button>
+      </div>
+    </section>
+
+    <section id="resultCard" class="card hidden">
+      <h2 id="resultTitle"></h2>
+      <div class="grid">
+        <div class="stat"><strong id="scoreText">0</strong><span>答對題數</span></div>
+        <div class="stat"><strong id="rateText">0%</strong><span>正確率</span></div>
+        <div class="stat"><strong id="passText">未通過</strong><span>通過狀態</span></div>
+        <div class="stat"><strong>35</strong><span>通過門檻</span></div>
+      </div>
+      <div id="categorySummary"></div>
+      <div class="toolbar">
+        <button class="primary" onclick="startQuiz()">再練習一次</button>
+        <button class="secondary" onclick="reviewWrongOnly()">只看錯題</button>
+        <button class="secondary" onclick="reviewAll()">查看全部檢討</button>
+      </div>
+    </section>
+
+    <section id="reviewCard" class="card hidden">
+      <h2 id="reviewTitle">作答檢討</h2>
+      <div id="reviewBox"></div>
+    </section>
+  </main>
+
+<script>
+const questionBank = [
+  {cat:'發射流程', q:'以下敘述之火箭正式上架前的程序哪項正確?', opts:['不須額外的程序','可試上發射架','需審查委員確認','b、c都正確'], ans:3},
+  {cat:'發射流程', q:'火箭上架準備超過多久時間便會要求重新排隊進行發射準備?', opts:['30 分鐘','60 分鐘','50 分鐘','75 分鐘'], ans:2},
+  {cat:'發射流程', q:'火箭於發射架上電後能否再下電?', opts:['任何時候都可以','不可以，經審查委員確認完即不可下電','不可以，經隊內航電人員確認完即不可下電','可以，但須審查員的許可'], ans:1},
+  {cat:'發射流程', q:'審查人員發射許可檢查項目包含哪些?', opts:['Rail button 位於質心兩側','火箭外型無異狀突起物','所有零件已鎖緊固定','以上皆是'], ans:3},
+  {cat:'發射流程', q:'火箭發射後，回收的時間區間為多久?', opts:['1 小時','2 小時','30 分鐘','1.5 小時'], ans:0},
+  {cat:'發射流程', q:'以下關於發射流程的敘述何者正確?', opts:['火箭上架準備完成後需全員撤離','在任何情況下皆可發射','火箭需能在軌道上滑動無阻礙','a、c 正確'], ans:3},
+  {cat:'發射流程', q:'固態火箭發動機何時組裝完成?', opts:['發射許可審查時間','火箭上架準備時間','火箭發射準備時間','團隊技術交流時間'], ans:1},
+  {cat:'發射流程', q:'固態火箭發動機點火線路由誰安裝?', opts:['審查委員','競賽現場工作人員','參賽隊員','團隊指導員'], ans:1},
+  {cat:'發射流程', q:'若固態火箭發動機點火啟動失敗（未燃燒）該如何處理?', opts:['由競賽現場工作人員確認安全','由競賽現場工作人員重新安裝點火線路並發射','取消本次發射，重新排最後輪進行火箭上架準備與發射程序','a、c 正確'], ans:3},
+  {cat:'發射流程', q:'火箭落海後由誰打撈回收?', opts:['審查委員','競賽現場工作人員','參賽隊員','團隊指導員'], ans:1},
+  {cat:'發射流程', q:'火箭落海打撈回收後會於哪邊上岸?', opts:['旭海漁港','科研火箭發射場','火箭發射場旁邊的沙灘','科研探空火箭發射觀看區'], ans:0},
+  {cat:'發射流程', q:'參賽隊員於發射場撤離後，下列敘述何者錯誤?', opts:['參賽隊員於規劃之安全區域觀看火箭發射','參賽隊員隨時注意發射動態','參賽隊員進行發射程序','參賽隊員拿起手機拍攝'], ans:2},
+
+  {cat:'火箭系統', q:'為什麼製作火箭通常會建議開一個小洞在火箭分節段、鼻錐等位置?', opts:['用於降落傘回收系統設計','為了讓壓力計紀錄氣壓','降低升空累積的內壓，避免過早脫節','做為降落傘已安裝的記號'], ans:2},
+  {cat:'火箭系統', q:'使用壓力計為航電回收感測器時，為什麼需在航電段開一個小洞?', opts:['為減輕脫節瞬間對壓力計造成的影響','為了讓壓力計紀錄氣壓','降低升空累積的內壓，避免過早脫節','做為電池已安裝的記號'], ans:1},
+  {cat:'火箭系統', q:'公版固態火箭發動機的最大推力為多少公斤重?', opts:['200','100','1000','400'], ans:0},
+  {cat:'火箭系統', q:'火箭的動態穩定性（stability）需至少大於多少?', opts:['2','1','1.5','3'], ans:2},
+  {cat:'火箭系統', q:'進行無導控的火箭外型設計時，為使火箭穩定飛行，以下敘述哪個正確?', opts:['氣壓中心需位於質心後方','氣壓中心需位於質心前方','火箭需有尾翼','箭長須至少為管徑長度的五倍'], ans:0},
+  {cat:'火箭系統', q:'如何讓原本不穩定的火箭進入穩定狀態?', opts:['在鼻錐增重','在鼻錐減重','將尾翼移近鼻錐','縮短火箭長度'], ans:0},
+  {cat:'火箭系統', q:'在加速時，利用固態燃料做為推進劑的火箭會趨進:', opts:['逐漸穩定','逐漸不穩','不會影響穩定性','變不穩定'], ans:0},
+  {cat:'火箭系統', q:'火箭尾翼通常建議用何種方式來固定?', opts:['黏貼於外殼表面','釘子釘於外殼上','穿過外殼於內部結構固定','以上固定方式都可以'], ans:2},
+  {cat:'火箭系統', q:'火箭的離架穩定性（stability）需小於多少?', opts:['6','4','2','1.5'], ans:1},
+  {cat:'火箭系統', q:'下列關於發射架軌道滑塊的敘述何者正確?', opts:['火箭應至少使用兩個軌道滑塊，且位置需分別位於火箭質心前方與後方。','可使用塑膠 3D 列印的軌道滑塊','滑塊放置位置不須考慮航電系統的操作方式','可用黏著劑固定軌道滑塊'], ans:0},
+  {cat:'火箭系統', q:'以下關於火箭主結構的敘述何者正確?', opts:['箭身應完全密閉無開口','設計時不需考慮尾翼顫振速度','搬運過程中不須保持結構完整性','需承受飛行過程中的應力'], ans:3},
+  {cat:'火箭系統', q:'火箭的氣壓中心可以用下列何種方法得出?', opts:['理論計算（Barrowman or cardboard cutout methods）','使用 OpenRocket 等設計軟體','秤台量測','a、b 都正確'], ans:3},
+  {cat:'火箭系統', q:'火箭系統大部分可分為哪三大類?', opts:['結構、航電、推進','航電、鼻錐、推進','結構、天線、噴嘴','結構、鼻錐、噴嘴'], ans:0},
+  {cat:'火箭系統', q:'火箭飛行模擬的目的為何?', opts:['軌跡設計和最佳有效酬載估算','確定各次系統的受力附載','飛行測試後分析之評估','以上皆是'], ans:3},
+  {cat:'火箭系統', q:'請選擇任務規劃圖中，從起飛到落地正確的事件順序。', opts:['發射→打開降落傘→慣性飛行','慣性飛行→推進結束→落地','慣性飛行→開傘→落地','發射→開傘→推進結束'], ans:2},
+  {cat:'火箭系統', q:'無導控的火箭外型設計，應確保尾翼顫振速度（fin flutter）至少比火箭的預期最大速度高出多少?', opts:['10%','25%','50%','100%'], ans:2},
+  {cat:'火箭系統', q:'針對台灣盃火箭競賽，下述哪一項火箭的航電系統環境測試是一定要做的?', opts:['衝擊、振動測試','溫度循環測試','真空測試','噪音測試'], ans:0},
+  {cat:'火箭系統', q:'針對降落於海面的降落傘回收系統，建議設計的終端速度為多少以下?', opts:['10 m/s','11 m/s','12 m/s','13 m/s'], ans:2},
+  {cat:'火箭系統', q:'針對台灣盃火箭競賽，火箭的航電系統電池電力應可供應系統正常功能運作多長時間以上?', opts:['0.5 小時','1 小時','1.5 小時','2 小時'], ans:2},
+  {cat:'火箭系統', q:'下列選項何者非台灣盃火箭競賽規定之儲能裝置類型?', opts:['高壓氣瓶','黑色火藥','市售煙霧棒','彈簧、彈力繩等機構'], ans:1},
+  {cat:'火箭系統', q:'針對台灣盃火箭競賽，3K 組火箭的系統總重量應小於多少公斤?', opts:['20','25','28.5','30.5'], ans:2},
+  {cat:'火箭系統', q:'下列何者為火箭禁用材料?', opts:['玻璃纖維','PVC','鋁合金','鉛'], ans:3},
+  {cat:'火箭系統', q:'針對台灣盃火箭競賽，關於火箭識別標記何者正確?', opts:['火箭應標註隊伍名稱、編號，且所有可分離的部件上需有重複標記','不須標註 ID 號碼','隊伍身分和工作人員確認即可，不須在火箭上標註','隊伍 ID 的數字應按順序橫向標記'], ans:0},
+  {cat:'火箭系統', q:'關於降落傘回收系統的規範，何者正確?', opts:['需有冗餘設計','第一頂降落傘須於最高點開啟','若回收系統運作時有高溫氣體產生，回收系統應設計充分的耐熱保護以防止高溫','以上皆是'], ans:3},
+  {cat:'火箭系統', q:'下列那個電池符合設計規範?', opts:['18650 鋰離子電池','鋰聚合物電池','鉛酸電池','只要能完成任務任何電池皆可'], ans:0},
+  {cat:'火箭系統', q:'GNC 分別代表航電中哪三個項目?', opts:['Guidance（導引）、Navigation（導航）、Communication（通訊）','Guidance（導引）、Navigation（導航）、Control（控制）','Gyro（陀螺儀）、Navigation（導航）、Communication（通訊）','Gyro（陀螺儀）、Navigation（導航）、Control（控制）'], ans:1},
+  {cat:'火箭系統', q:'針對地面降落，通常建議終端速度在多少公尺/秒以下?', opts:['15 m/s','14 m/s','13 m/s','11 m/s'], ans:3},
+  {cat:'火箭系統', q:'以下那些因素會影響火箭的終端速度?', opts:['火箭重量','阻力係數','降落傘面積','以上皆是'], ans:3},
+
+  {cat:'發射安全', q:'以下哪個行為是禁止發射人員和旁觀者從事的?', opts:['飲酒','服用會影響判斷力、行動、和穩定性的藥物','因擔心影響火箭上的電子控制而用手機通話','a 和 b 皆對'], ans:3},
+  {cat:'發射安全', q:'發射現場建議攜帶哪些裝備?', opts:['滅火器','急救箱','滅火器和急救箱','滅火器、急救箱和能跟發射現場人員直接聯絡的裝置'], ans:3},
+  {cat:'發射安全', q:'以下哪個天候因素包含在射場環境的確認範圍內?', opts:['地震','風速','濃霧','以上皆是'], ans:3},
+  {cat:'發射安全', q:'針對台灣盃火箭競賽，火箭準備發射時，相關人員於空曠區離火箭不可少於多少公尺?', opts:['50 m','80 m','100 m','150 m'], ans:2},
+  {cat:'發射安全', q:'針對台灣盃火箭競賽，允許發射的風速最多不能超過多少 m/s?', opts:['6','7','8','15'], ans:0},
+  {cat:'發射安全', q:'以直立狀態為基準，火箭發射架仰角最多不能超過幾度?', opts:['88 度','86 度','85 度','83 度'], ans:2},
+  {cat:'發射安全', q:'當火箭已上架，並已預備發射，請問以下安全措施何者錯誤?', opts:['只要火箭點火離架後，射場管制即可解除，所有人員可隨意移動。','所有人員及相關設備皆須撤離發射台並退至警戒範圍之外。','需聽從現場指揮單位指令，並注意現場狀況。','車輛即使內部沒人，也必須停放在管制範圍外以策安全。'], ans:0},
+  {cat:'發射安全', q:'當固體火箭發動機點火發射後但火箭還留在發射架上燃燒，請問應採下列何者緊急措施?', opts:['立即用滅火器或水澆熄。','什麼都不做，等固體推進劑燃燒殆盡。','維護安全人員立刻在發射台周圍拉出封鎖線，禁止所有人靠近。','以上皆非。'], ans:1},
+  {cat:'發射安全', q:'在火箭組裝整備期間，下列敘述何者錯誤?', opts:['火箭管路安裝及推進劑充填時，工作人員須配戴護目鏡。','使用電鑽、切割器具等工具時，工作人員須配戴防割手套。','為避免被工具及其他器具誤傷，工作人員須配戴安全帽並著長袖長褲。','因整備期間危險性較低，故可以隨意招待非相關人員參觀工作區。'], ans:3},
+  {cat:'發射安全', q:'在火箭組裝整備期間，如發現問題不確定如何處理時，下列處理方式何者有誤?', opts:['自行想辦法解決。','詢問指導員。','詢問現場工作人員。','詢問審查委員。'], ans:0},
+
+  {cat:'風險管理', q:'進行風險管理的目的是什麼?', opts:['以下皆是','發現產品或製程中的潛在風險','找到能減少或避免風險的措施','留存資料，形成經驗庫'], ans:0},
+  {cat:'風險管理', q:'假設汽車中盤點出 4 項失效模式，經過失效分析如下，哪種情況應最優先採取措施?', opts:['嚴重性=9，發生率=3，難檢度=3','嚴重性=3，發生率=9，難檢度=9','嚴重性=3，發生率=9，難檢度=3','嚴重性=3，發生率=3，難檢度=9'], ans:0},
+  {cat:'風險管理', q:'下列哪個不是一般 DFMEA 中失效分析時考慮的內容？', opts:['改善所需的成本','是否容易偵測到失效或跡象','失效是否會造成人身危險','發生失效的機率'], ans:0},
+  {cat:'風險管理', q:'引入標準化的做法可以用來處置一些失效模式，什麼是正確的標準化觀念？', opts:['以下都正確','誤差無可避免，重要的規格參數應該訂定適當的容許誤差並進行檢驗，以確保成品符合需要','量測設備的品質都做得很好，也經過充分的耐用測試，所以校驗並不重要','作業過程中如果發現標準作業程序（SOP）有缺失或問題，可以直接修改，省去討論的過程以追求效率'], ans:1},
+  {cat:'風險管理', q:'FMEA 的適用範圍為?', opts:['以下都適用','剛做過設計變更的產品或製程','新的產品或製程','原有產品或製程，修改使用情境後'], ans:0}
+];
+
+const drawRules = {'發射流程':8, '火箭系統':20, '發射安全':8, '風險管理':4};
+let quiz = [];
+let current = 0;
+let answers = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function sampleCategory(cat, count) {
+  return shuffle(questionBank.filter(x => x.cat === cat)).slice(0, count);
+}
+
+function prepareQuestion(item) {
+  const opts = item.opts.map((text, idx) => ({text, original: idx}));
+  const shuffled = shuffle(opts);
+  return {
+    ...item,
+    shuffledOpts: shuffled,
+    correctShuffledIndex: shuffled.findIndex(o => o.original === item.ans)
+  };
+}
+
+function startQuiz() {
+  quiz = [];
+  Object.entries(drawRules).forEach(([cat, count]) => {
+    quiz.push(...sampleCategory(cat, count));
+  });
+  quiz = shuffle(quiz).map(prepareQuestion);
+  current = 0;
+  answers = Array(quiz.length).fill(null);
+  document.getElementById('startCard').classList.add('hidden');
+  document.getElementById('resultCard').classList.add('hidden');
+  document.getElementById('reviewCard').classList.add('hidden');
+  document.getElementById('quizCard').classList.remove('hidden');
+  renderQuestion();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderQuestion() {
+  const item = quiz[current];
+  document.getElementById('questionCounter').textContent = `第 ${current + 1} 題 / 共 ${quiz.length} 題`;
+  document.getElementById('questionText').textContent = item.q;
+  document.getElementById('categoryBadge').textContent = item.cat;
+  const letters = ['A','B','C','D'];
+  document.getElementById('optionsBox').innerHTML = item.shuffledOpts.map((opt, idx) => `
+    <label class="option">
+      <input type="radio" name="answer" value="${idx}" ${answers[current] === idx ? 'checked' : ''} onchange="selectAnswer(${idx})">
+      <span><strong>${letters[idx]}.</strong> ${opt.text}</span>
+    </label>`).join('');
+  const done = answers.filter(x => x !== null).length;
+  document.getElementById('progressBar').style.width = `${done / quiz.length * 100}%`;
+  document.getElementById('progressText').textContent = `${done}/${quiz.length} 已作答`;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').classList.toggle('hidden', current === quiz.length - 1);
+  document.getElementById('submitBtn').classList.toggle('hidden', current !== quiz.length - 1);
+}
+
+function selectAnswer(idx) {
+  answers[current] = idx;
+  const done = answers.filter(x => x !== null).length;
+  document.getElementById('progressBar').style.width = `${done / quiz.length * 100}%`;
+  document.getElementById('progressText').textContent = `${done}/${quiz.length} 已作答`;
+}
+
+function nextQuestion() { if (current < quiz.length - 1) { current++; renderQuestion(); } }
+function prevQuestion() { if (current > 0) { current--; renderQuestion(); } }
+
+function submitQuiz() {
+  const unanswered = answers.map((a, i) => a === null ? i + 1 : null).filter(Boolean);
+  if (unanswered.length > 0) {
+    const ok = confirm(`尚有 ${unanswered.length} 題未作答，未作答將視為錯誤。是否仍要交卷？`);
+    if (!ok) return;
+  }
+  const score = quiz.reduce((sum, q, i) => sum + (answers[i] === q.correctShuffledIndex ? 1 : 0), 0);
+  const pass = score >= 35;
+  const rate = Math.round(score / quiz.length * 100);
+  saveHistory(score, pass);
+
+  document.getElementById('quizCard').classList.add('hidden');
+  document.getElementById('resultCard').classList.remove('hidden');
+  document.getElementById('reviewCard').classList.add('hidden');
+  document.getElementById('resultTitle').innerHTML = pass ? '<span class="result-pass">恭喜通過！</span>' : '<span class="result-fail">尚未通過，請再練習一次。</span>';
+  document.getElementById('scoreText').textContent = `${score}/40`;
+  document.getElementById('rateText').textContent = `${rate}%`;
+  document.getElementById('passText').textContent = pass ? '通過' : '未通過';
+  document.getElementById('passText').className = pass ? 'result-pass' : 'result-fail';
+  renderCategorySummary();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderCategorySummary() {
+  const cats = Object.keys(drawRules);
+  const rows = cats.map(cat => {
+    const items = quiz.map((q, i) => ({q, i})).filter(x => x.q.cat === cat);
+    const correct = items.filter(x => answers[x.i] === x.q.correctShuffledIndex).length;
+    return `<tr><td>${cat}</td><td>${correct}/${items.length}</td><td>${Math.round(correct/items.length*100)}%</td></tr>`;
+  }).join('');
+  document.getElementById('categorySummary').innerHTML = `
+    <h3>各類別答題表現</h3>
+    <table class="history-table"><thead><tr><th>類別</th><th>答對題數</th><th>正確率</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderReview(onlyWrong=false) {
+  const letters = ['A','B','C','D'];
+  const items = quiz.map((q, i) => ({q, i})).filter(x => !onlyWrong || answers[x.i] !== x.q.correctShuffledIndex);
+  document.getElementById('reviewCard').classList.remove('hidden');
+  document.getElementById('reviewTitle').textContent = onlyWrong ? '錯題檢討' : '全部題目檢討';
+  document.getElementById('reviewBox').innerHTML = items.length === 0 ? '<p class="result-pass">本次沒有錯題，表現非常好！</p>' : items.map(({q, i}) => {
+    const user = answers[i];
+    const correct = q.correctShuffledIndex;
+    const isCorrect = user === correct;
+    const userText = user === null ? '未作答' : `${letters[user]}. ${q.shuffledOpts[user].text}`;
+    const correctText = `${letters[correct]}. ${q.shuffledOpts[correct].text}`;
+    return `<div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+      <div class="badge">${q.cat}</div>
+      <h3>第 ${i + 1} 題：${q.q}</h3>
+      <p><strong>你的答案：</strong>${userText}</p>
+      <p><strong>正確答案：</strong>${correctText}</p>
+    </div>`;
+  }).join('');
+  document.getElementById('reviewCard').scrollIntoView({behavior:'smooth'});
+}
+function reviewWrongOnly() { renderReview(true); }
+function reviewAll() { renderReview(false); }
+
+function saveHistory(score, pass) {
+  const data = JSON.parse(localStorage.getItem('rocketQuizHistory') || '[]');
+  data.unshift({time: new Date().toLocaleString('zh-TW'), score, pass});
+  localStorage.setItem('rocketQuizHistory', JSON.stringify(data.slice(0, 20)));
+}
+function toggleHistory() {
+  const box = document.getElementById('historyBox');
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) renderHistory();
+}
+function renderHistory() {
+  const data = JSON.parse(localStorage.getItem('rocketQuizHistory') || '[]');
+  const box = document.getElementById('historyBox');
+  if (data.length === 0) {
+    box.innerHTML = '<p class="small">目前尚無練習紀錄。</p>';
+    return;
+  }
+  box.innerHTML = `<h3>最近 20 次練習紀錄</h3><table class="history-table"><thead><tr><th>時間</th><th>成績</th><th>狀態</th></tr></thead><tbody>${data.map(r => `<tr><td>${r.time}</td><td>${r.score}/40</td><td class="${r.pass ? 'result-pass' : 'result-fail'}">${r.pass ? '通過' : '未通過'}</td></tr>`).join('')}</tbody></table>`;
+}
+function clearHistory() {
+  if (confirm('確定要清除本機瀏覽器中的練習紀錄嗎？')) {
+    localStorage.removeItem('rocketQuizHistory');
+    renderHistory();
+  }
+}
+</script>
+</body>
+</html>
