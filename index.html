@@ -196,7 +196,7 @@
   <main>
     <section id="startCard" class="card">
       <h2>練習模式設定</h2>
-      <p class="small">本網頁為學生自我練習用，不需後端資料庫，可直接放在 GitHub Pages 執行。重新開始會再次隨機抽題並打亂選項順序。</p>
+      <p class="small">本網頁為學生自我練習用，不需後端資料庫，可直接放在 GitHub Pages 執行。重新開始會再次隨機抽題，選項固定維持 A、B、C、D 原順序。</p>
       <div class="grid">
         <div class="stat"><strong>8</strong><span>發射流程</span></div>
         <div class="stat"><strong>20</strong><span>火箭系統</span></div>
@@ -334,12 +334,12 @@ function sampleCategory(cat, count) {
 }
 
 function prepareQuestion(item) {
-  const opts = item.opts.map((text, idx) => ({text, original: idx}));
-  const shuffled = shuffle(opts);
+  // 選項固定維持原題庫 A、B、C、D 順序，不打亂。
+  const fixedOpts = item.opts.map((text, idx) => ({text, original: idx}));
   return {
     ...item,
-    shuffledOpts: shuffled,
-    correctShuffledIndex: shuffled.findIndex(o => o.original === item.ans)
+    shuffledOpts: fixedOpts,
+    correctShuffledIndex: item.ans
   };
 }
 
